@@ -1,0 +1,93 @@
+# Secure Login System
+
+A secure web-based login system built using Node.js, Express.js, SQLite, EJS, and bcrypt.
+
+## Features
+
+- User Registration
+- User Login
+- Password Hashing using bcrypt
+- SQL Injection Protection
+- Input Validation
+- Session Management
+- Logout Functionality
+- Responsive Modern UI
+- Secure Cookie Handling
+
+## Technologies Used
+
+- Node.js
+- Express.js
+- SQLite3
+- EJS
+- bcrypt
+- express-session
+- CSS3
+
+## Project Structure
+
+secure-login-system/
+│── server.js
+│── package.json
+│── secure.db
+│
+├── views/
+│   ├── register.ejs
+│   ├── login.ejs
+│   └── dashboard.ejs
+│
+└── public/
+    └── style.css
+
+## Installation
+
+1. Clone repository
+
+git clone https://github.com/yourusername/secure-login-system.git
+
+2. Open project folder
+
+cd secure-login-system
+
+3. Install dependencies
+
+npm install
+
+4. Run project
+
+npm start
+
+## Open in Browser
+
+http://localhost:3000
+
+## Security Features
+
+### Password Hashing
+Passwords are encrypted using bcrypt before storing in database.
+
+### SQL Injection Prevention
+Parameterized queries are used.
+
+### Session Security
+User sessions handled using express-session.
+
+### Input Validation
+Username and password checked before submission.
+
+## Future Improvements
+
+- Two Factor Authentication (2FA)
+- Forgot Password
+- Email Verification
+- CAPTCHA
+- Account Lock after failed attempts
+- JWT Authentication
+
+## Author
+
+Dinesh M
+
+## License
+
+This project is for educational purposes.

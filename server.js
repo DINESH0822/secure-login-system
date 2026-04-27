@@ -1,0 +1,22 @@
+const express=require('express');
+const session=require('express-session');
+const SQLiteStore=require('connect-sqlite3')(session);
+const bcrypt=require('bcrypt');
+const sqlite3=require('sqlite3').verbose();
+const {body,validationResult}=require('express-validator');
+const app=express();
+const db=new sqlite3.Database('secure.db');
+app.set('view engine','ejs');
+app.use(express.urlencoded({extended:false}));
+app.use(express.static('public'));
+app.use(session({store:new SQLiteStore(),secret:'change_this_secret',resave:false,saveUninitialized:false,cookie:{httpOnly:true,maxAge:1800000}}));
+db.run('CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT,username TEXT UNIQUE,password TEXT)');
+function auth(req,res,next){if(req.session.userId)return next();res.redirect('/login');}
+app.get('/',(req,res)=>res.redirect('/login'));
+app.get('/register',(req,res)=>res.render('register',{errors:[]}));
+app.post('/register',[body('username').trim().isLength({min:3}),body('password').isLength({min:6})],async(req,res)=>{const errors=validationResult(req);if(!errors.isEmpty())return res.render('register',{errors:errors.array()});const {username,password}=req.body;const hash=await bcrypt.hash(password,12);db.run('INSERT INTO users(username,password) VALUES(?,?)',[username,hash],err=>{if(err)return res.render('register',{errors:[{msg:'Username exists'}]});res.redirect('/login');});});
+app.get('/login',(req,res)=>res.render('login',{error:''}));
+app.post('/login',(req,res)=>{const {username,password}=req.body;db.get('SELECT * FROM users WHERE username=?',[username],async(err,user)=>{if(!user)return res.render('login',{error:'Invalid credentials'});const ok=await bcrypt.compare(password,user.password);if(!ok)return res.render('login',{error:'Invalid credentials'});req.session.userId=user.id;req.session.username=user.username;res.redirect('/dashboard');});});
+app.get('/dashboard',auth,(req,res)=>res.render('dashboard',{username:req.session.username}));
+app.get('/logout',(req,res)=>req.session.destroy(()=>res.redirect('/login')));
+app.listen(3000,()=>console.log('http://localhost:3000'));
